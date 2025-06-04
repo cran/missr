@@ -1,3 +1,7 @@
+# missr 1.0.1
+
+* Added `skip_on_cran()` to some tests to prevent CRAN check failures.
+
 # missr 1.0.0
 
 ## New features

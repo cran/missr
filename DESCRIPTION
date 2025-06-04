@@ -1,6 +1,6 @@
 Package: missr
 Title: Classify Missing Data as MCAR, MAR, or MNAR
-Version: 1.0.0
+Version: 1.0.1
 Authors@R: 
     person(c("Noah", "William", "Trelawny"), "Hellen", , "noahhellen@gmail.com", role = c("aut", "cre", "cph"))
 Maintainer: Noah William Trelawny Hellen <noahhellen@gmail.com>
@@ -23,7 +23,7 @@ Language: en-GB
 LazyData: true
 RoxygenNote: 7.3.2
 NeedsCompilation: no
-Packaged: 2025-05-22 13:23:02 UTC; noahhellen
+Packaged: 2025-06-04 10:43:02 UTC; noahhellen
 Author: Noah William Trelawny Hellen [aut, cre, cph]
 Repository: CRAN
-Date/Publication: 2025-05-27 08:10:05 UTC
+Date/Publication: 2025-06-04 11:20:01 UTC
