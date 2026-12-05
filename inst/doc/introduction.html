@@ -39,6 +39,108 @@ ul.task-list{list-style: none;}
 
 
 
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
 
 
 
@@ -262,9 +364,77 @@ bias.</p>
 </div>
 <div id="how-does-missr-work" class="section level2">
 <h2>How does missr work?</h2>
-<p>This package provides three functions — <code>mcar()</code>,
-<code>mar()</code>, and <code>mnar()</code> — to help you categorise the
-missingness in a dataset.</p>
+<p>This package provides four functions to help you categorise the
+missingness in a dataset:</p>
+<ul>
+<li><code>missr()</code> runs the tests below in one call and reports
+whether the data are consistent with MCAR, MAR or MNAR.</li>
+<li><code>mcar()</code> tests whether the data are MCAR (Little’s
+test).</li>
+<li><code>mar()</code> and <code>mnar()</code> run the same tests of MAR
+against MNAR and give the same answer.</li>
+</ul>
+<p>Each prints a one-sentence verdict, such as “No evidence of MNAR: the
+data are consistent with MAR”. Add <code>verbose = TRUE</code> to see
+the statistics behind it.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(missr)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">missr</span>(healthcheck)</span></code></pre></div>
+<pre><code>## Not MCAR, consistent with MAR: the recorded values differ between rows with
+## and without missing values, but there is no evidence of MNAR (this does not
+## prove MAR).
+## 
+##   MCAR (Little&#39;s test): not MCAR (p = 0.029)
+##   MNAR (score test):    no evidence of MNAR (smallest adjusted p = 0.31)
+## 
+## Tip: this check is much more reliable with an instrument: a fully recorded
+##   column linked to the column with gaps that doesn&#39;t affect whether it is
+##   missing (e.g. the same measurement from last year).
+##   No candidate for `rbc`: consider adding one to your data.
+## 
+## For the statistics behind this, use verbose = TRUE.</code></pre>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">missr</span>(companydata, <span class="at">instrument =</span> <span class="fu">c</span>(<span class="at">employees =</span> <span class="st">&quot;employees_last_year&quot;</span>))</span></code></pre></div>
+<pre><code>## Evidence of MNAR in `employees`: whether a value is missing appears to
+## depend on the missing value itself.
+## 
+##   MCAR (Little&#39;s test):            not MCAR (p &lt; 0.001)
+##   MNAR (score + instrument tests): evidence of MNAR (smallest adjusted p &lt; 0.001)
+## 
+## For the statistics behind this, use verbose = TRUE.</code></pre>
+<p>Or run the tests one at a time:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">mcar</span>(healthcheck)</span></code></pre></div>
+<pre><code>## Evidence the data are not MCAR: the recorded values differ between rows with and without missing values.
+## 
+## For the statistics behind this, use verbose = TRUE.</code></pre>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">mar</span>(healthcheck)</span></code></pre></div>
+<pre><code>## No evidence of MNAR: the data are consistent with MAR (this does not prove MAR).
+## 
+## Tip: this check is much more reliable with an instrument: a fully recorded
+##   column linked to the column with gaps that doesn&#39;t affect whether it is
+##   missing (e.g. the same measurement from last year).
+##   No candidate for `rbc`: consider adding one to your data.
+## 
+## For the statistics behind this, use verbose = TRUE.</code></pre>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">mar</span>(companydata)</span></code></pre></div>
+<pre><code>## No evidence of MNAR: the data are consistent with MAR (this does not prove MAR).
+## 
+## Tip: this check is much more reliable with an instrument: a fully recorded
+##   column linked to the column with gaps that doesn&#39;t affect whether it is
+##   missing (e.g. the same measurement from last year).
+##   Try: mar(data, instrument = c(employees = &quot;employees_last_year&quot;))
+##   No candidate for `product_rating`: consider adding one to your data.
+## 
+## For the statistics behind this, use verbose = TRUE.</code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">mar</span>(companydata, <span class="at">instrument =</span> <span class="fu">c</span>(<span class="at">employees =</span> <span class="st">&quot;employees_last_year&quot;</span>))</span></code></pre></div>
+<pre><code>## Evidence of MNAR in `employees`: whether a value is missing appears to depend on the missing value itself.
+## 
+## For the statistics behind this, use verbose = TRUE.</code></pre>
+<p><code>mar()</code> works best with an <em>instrument</em>: a fully
+recorded column linked to the column with gaps that doesn’t affect
+whether values go missing. Without one it can miss MNAR, as above.</p>
+<p>A test can only find evidence <em>against</em> an assumption, so
+missr never claims the data “are” MAR. See
+<code>vignette(&quot;background&quot;)</code> for why, and for what each test
+assumes.</p>
 <p>This package also provides several toy datasets:</p>
 <ul>
 <li>MCAR
@@ -285,6 +455,10 @@ missingness in a dataset.</p>
 <li><code>testscores</code></li>
 </ul></li>
 </ul>
+<p>It also provides <code>missr_benchmarks</code>: 60 datasets built
+from real data that ships with R, with values removed by known rules (20
+MCAR, 20 MAR and 20 MNAR), each with a valid instrument. missr’s own
+tests require the functions to classify them correctly.</p>
 </div>
 <div id="why-was-missr-created" class="section level2">
 <h2>Why was missr created?</h2>
