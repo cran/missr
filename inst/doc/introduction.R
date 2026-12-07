@@ -9,3 +9,6 @@ mar(healthcheck)
 mar(companydata)
 mar(companydata, instrument = c(employees = "employees_last_year"))
 
+## -----------------------------------------------------------------------------
+missr(companydata, model = TRUE)
+
