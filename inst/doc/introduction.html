@@ -368,73 +368,87 @@ bias.</p>
 missingness in a dataset:</p>
 <ul>
 <li><code>missr()</code> runs the tests below in one call and reports
-whether the data are consistent with MCAR, MAR or MNAR.</li>
+whether the data are MCAR, MAR or MNAR when it is confident, or what
+would let it tell.</li>
 <li><code>mcar()</code> tests whether the data are MCAR (Little’s
 test).</li>
 <li><code>mar()</code> and <code>mnar()</code> run the same tests of MAR
 against MNAR and give the same answer.</li>
 </ul>
-<p>Each prints a one-sentence verdict, such as “No evidence of MNAR: the
-data are consistent with MAR”. Add <code>verbose = TRUE</code> to see
-the statistics behind it.</p>
+<p>Each prints a short verdict, such as “MNAR in <code>employees</code>
+(confident)” or “Not MCAR, but can’t tell whether it is MAR or MNAR”.
+When missr can’t tell, it says what would help. Add
+<code>verbose = TRUE</code> to see the statistics behind it.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(missr)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">missr</span>(healthcheck)</span></code></pre></div>
-<pre><code>## Not MCAR, consistent with MAR: the recorded values differ between rows with
-## and without missing values, but there is no evidence of MNAR (this does not
-## prove MAR).
+<pre><code>## Not MCAR, but can&#39;t tell whether it is MAR or MNAR. The MNAR check found
+## nothing, but it isn&#39;t strong enough here to rule MNAR out.
 ## 
-##   MCAR (Little&#39;s test): not MCAR (p = 0.029)
-##   MNAR (score test):    no evidence of MNAR (smallest adjusted p = 0.31)
+##   MCAR (Little&#39;s test):          no difference found, too little data (p = 0.029, power 5%)
+##   Gaps follow a recorded column: yes (smallest adjusted p = 0.0066)
+##   MNAR (score test):             no evidence of MNAR, not ruled out (smallest adjusted p = 0.31)
 ## 
-## Tip: this check is much more reliable with an instrument: a fully recorded
-##   column linked to the column with gaps that doesn&#39;t affect whether it is
-##   missing (e.g. the same measurement from last year).
-##   No candidate for `rbc`: consider adding one to your data.
+## What would help:
+## - An instrument for `rbc`. An instrument is a fully recorded column that is
+##   linked to the column with gaps but doesn&#39;t itself affect whether values
+##   go missing. For example, last year&#39;s staff count is an instrument for
+##   this year&#39;s.
+##   No candidate in your data for `rbc`: consider adding one.
 ## 
 ## For the statistics behind this, use verbose = TRUE.</code></pre>
 <div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">missr</span>(companydata, <span class="at">instrument =</span> <span class="fu">c</span>(<span class="at">employees =</span> <span class="st">&quot;employees_last_year&quot;</span>))</span></code></pre></div>
-<pre><code>## Evidence of MNAR in `employees`: whether a value is missing appears to
-## depend on the missing value itself.
+<pre><code>## MNAR in `employees` (confident): whether a value is missing depends on the
+## missing value itself.
 ## 
 ##   MCAR (Little&#39;s test):            not MCAR (p &lt; 0.001)
+##   Gaps follow a recorded column:   yes (smallest adjusted p &lt; 0.001)
 ##   MNAR (score + instrument tests): evidence of MNAR (smallest adjusted p &lt; 0.001)
 ## 
 ## For the statistics behind this, use verbose = TRUE.</code></pre>
 <p>Or run the tests one at a time:</p>
 <div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">mcar</span>(healthcheck)</span></code></pre></div>
-<pre><code>## Evidence the data are not MCAR: the recorded values differ between rows with and without missing values.
+<pre><code>## Not enough data to tell. Little&#39;s test found no difference between rows
+## with and without missing values, but with this few rows it would likely
+## miss one. More rows would help.
 ## 
 ## For the statistics behind this, use verbose = TRUE.</code></pre>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">mar</span>(healthcheck)</span></code></pre></div>
-<pre><code>## No evidence of MNAR: the data are consistent with MAR (this does not prove MAR).
+<pre><code>## Can&#39;t tell whether the data are MAR or MNAR. The MNAR check found nothing,
+## but it isn&#39;t strong enough here to rule MNAR out.
 ## 
-## Tip: this check is much more reliable with an instrument: a fully recorded
-##   column linked to the column with gaps that doesn&#39;t affect whether it is
-##   missing (e.g. the same measurement from last year).
-##   No candidate for `rbc`: consider adding one to your data.
+## What would help:
+## - An instrument for `rbc`. An instrument is a fully recorded column that is
+##   linked to the column with gaps but doesn&#39;t itself affect whether values
+##   go missing. For example, last year&#39;s staff count is an instrument for
+##   this year&#39;s.
+##   No candidate in your data for `rbc`: consider adding one.
 ## 
 ## For the statistics behind this, use verbose = TRUE.</code></pre>
 <div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">mar</span>(companydata)</span></code></pre></div>
-<pre><code>## No evidence of MNAR: the data are consistent with MAR (this does not prove MAR).
+<pre><code>## Can&#39;t tell whether the data are MAR or MNAR. The MNAR check found nothing,
+## but it isn&#39;t strong enough here to rule MNAR out.
 ## 
-## Tip: this check is much more reliable with an instrument: a fully recorded
-##   column linked to the column with gaps that doesn&#39;t affect whether it is
-##   missing (e.g. the same measurement from last year).
+## What would help:
+## - An instrument for `product_rating` and `employees`. An instrument is a
+##   fully recorded column that is linked to the column with gaps but doesn&#39;t
+##   itself affect whether values go missing. For example, last year&#39;s staff
+##   count is an instrument for this year&#39;s.
 ##   Try: mar(data, instrument = c(employees = &quot;employees_last_year&quot;))
-##   No candidate for `product_rating`: consider adding one to your data.
+##   Only if `employees_last_year` doesn&#39;t itself affect whether `employees`
+##   is missing.
+##   No candidate in your data for `product_rating`: consider adding one.
 ## 
 ## For the statistics behind this, use verbose = TRUE.</code></pre>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">mar</span>(companydata, <span class="at">instrument =</span> <span class="fu">c</span>(<span class="at">employees =</span> <span class="st">&quot;employees_last_year&quot;</span>))</span></code></pre></div>
-<pre><code>## Evidence of MNAR in `employees`: whether a value is missing appears to depend on the missing value itself.
+<pre><code>## MNAR in `employees` (confident): whether a value is missing depends on the
+## missing value itself.
 ## 
 ## For the statistics behind this, use verbose = TRUE.</code></pre>
-<p><code>mar()</code> works best with an <em>instrument</em>: a fully
-recorded column linked to the column with gaps that doesn’t affect
-whether values go missing. Without one it can miss MNAR, as above.</p>
-<p>A test can only find evidence <em>against</em> an assumption, so
-missr never claims the data “are” MAR. See
-<code>vignette(&quot;background&quot;)</code> for why, and for what each test
-assumes.</p>
+<p><code>mar()</code> needs an <em>instrument</em> to give a confident
+answer: a fully recorded column linked to the column with gaps that
+doesn’t affect whether values go missing. Without one it can’t tell MAR
+from MNAR, as above. See <code>vignette(&quot;background&quot;)</code> for why,
+and for what each test assumes.</p>
 <p>This package also provides several toy datasets:</p>
 <ul>
 <li>MCAR
@@ -458,7 +472,8 @@ assumes.</p>
 <p>It also provides <code>missr_benchmarks</code>: 60 datasets built
 from real data that ships with R, with values removed by known rules (20
 MCAR, 20 MAR and 20 MNAR), each with a valid instrument. missr’s own
-tests require the functions to classify them correctly.</p>
+tests require it to give at most one wrong confident answer on them, and
+with instruments a confident, correct answer on most of them.</p>
 </div>
 <div id="why-was-missr-created" class="section level2">
 <h2>Why was missr created?</h2>
